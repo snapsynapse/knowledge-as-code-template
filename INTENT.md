@@ -1,5 +1,7 @@
 # Intent
 
+Project status: Active (repostatus.org), as of 2026-12-10.
+
 ## Status
 
 Knowledge-as-Code is an internal-first open utility maintained by PAICE.work PBC. It is used inside the PAICE and Snap Synapse portfolios and published under MIT so others can inspect, reuse, and improve it.

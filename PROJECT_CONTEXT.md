@@ -19,7 +19,7 @@ An earlier 2026-06-09 portfolio review proposed maintenance-only status and rese
 
 ## Audience
 
-- **Template consumers**: developers/teams evaluating or forking the template to build their own knowledge base (see README Quick Start, `CONTRIBUTING.md`, `data/_schema.md`).
+- **Template consumers**: developers/teams evaluating or forking the template to build their own knowledge base (see "Try it" and "Start your own reference" in the README, `CONTRIBUTING.md`, `data/_schema.md`).
 - **knowledge-as-code.com visitors**: people landing on the pattern's canonical page, browsing the live demo, or citing the pattern.
 - **Agents**: `AGENTS.md` / `CLAUDE.md` are identical instructions for work in this canonical checkout and are not copied by the initializer. The repository's `llms.txt`, `.well-known/assistant-guide.txt`, and `mcp-server.js` give agents structured access to the template internals and example knowledge base; initialized projects receive the runtime and generated surfaces described by the initializer.
 
@@ -43,4 +43,4 @@ Documentation is terse, engineering-oriented, and precise — favors numbered qu
 - `docs/` — template-default generated output; `demo/` — this repo's canonical reference build
 - `MANIFEST.yaml` + `scripts/validate-hashes.sh` — content-provenance hash verification, checked in CI when present
 - `.github/workflows/build.yml` — push/PR CI: hash verification, cross-reference validation, sanity builds of both `docs/` and `demo/`
-- `.github/workflows/verify.yml` — weekly (Mon 09:00 UTC) staleness/drift check that files a GitHub issue on failure
+- `.github/workflows/verify.yml` — weekly (Mon 09:00 UTC) staleness/drift check that files a GitHub issue on failure in generated projects; the schedule is skipped in this repository

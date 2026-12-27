@@ -2,11 +2,95 @@
 
 [![Project Status: Active – The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 
-A zero-dependency generator for evidence-backed reference sites. Keep structured knowledge in Git-tracked Markdown and YAML, then build a searchable HTML site, JSON API, discovery files, and an optional local MCP interface.
+Turn one maintained reference into a website and a JSON API.
+
+Keep entities and their relationships in Git-tracked Markdown and YAML. Knowledge-as-Code validates those relationships and generates human- and machine-readable views from the same source. It is a zero-dependency Node.js generator: no database, no install step, no hosted service.
+
+## One file in, two views out
+
+Before: one structured source file. This is an excerpt from `data/examples/requirements/access-control.md`, part of the ISO/NIST-themed teaching example.
+```markdown
+---
+id: access-control
+name: Access Control
+group: governance
+status: active
+last_verified: 2026-07-21
+search_terms:
+  - authorization
+  - permissions
+  - role-based access
+---
+
+## Summary
+
+Requirement to restrict system and data access based on defined roles, responsibilities, and the principle of least privilege.
+```
+
+After: `node scripts/build.js` writes a readable page at `docs/primary/access-control/index.html` ([see it live](https://knowledge-as-code.com/demo/primary/access-control/)) and this matching item in `docs/api/v1/primaries.json`:
+```json
+{
+  "@type": "gist:KnowledgeConcept",
+  "id": "access-control",
+  "name": "Access Control",
+  "group": "governance",
+  "status": "active"
+}
+```
+
+| You maintain | The build generates |
+|---|---|
+| The entity file above | A detail page with the name, Summary and body sections, plus the JSON item |
+| Framework, organization and mapping files | Linked reference pages, a coverage matrix, a timeline and comparisons |
+| `project.yml` | Navigation, labels, colors and site identity |
+
+The generator projects structured source. It does not infer structure from an ordinary document, and a passing build does not establish that the source claims are true or current. Not every source field appears in every view: `last_verified`, for example, drives the freshness check and is not part of this JSON item.
+
+## Try it
+
+You need Git and Node.js 18 or later on macOS or Linux. Cloning contacts GitHub; everything after that runs locally. Start in a directory that contains neither `kac-trial-generator` nor `kac-trial-reference`.
+
+Literal
+```bash
+git clone https://github.com/snapsynapse/knowledge-as-code-template.git kac-trial-generator
+cd kac-trial-generator
+node scripts/init.js ../kac-trial-reference --defaults
+cd ../kac-trial-reference
+node scripts/validate.js
+node scripts/build.js
+node scripts/check-links.js
+```
+
+Open `docs/index.html` and `docs/primary/access-control/index.html` in a browser, and `docs/api/v1/primaries.json` in an editor.
+
+Now change one line of source. In `data/examples/requirements/access-control.md`, change `name: Access Control` to `name: Access Control Trial`, leave `id` alone, and rebuild from the same directory.
+
+Literal
+```bash
+node scripts/validate.js
+node scripts/build.js
+node scripts/check-links.js
+```
+
+The page and the JSON item both show the new name. The ID, the mappings and the review date stay as they were.
+
+`--defaults` uses placeholder URLs and keeps the teaching example, so the trial is for local inspection, not publishing.
+
+## Start your own reference
+
+1. **Create a clean project** -- from the generator checkout, run `node scripts/init.js ../my-knowledge-base`. The guided initializer asks for the reference name, URL, repository, and plain-language names for the four entity roles. It refuses to overwrite an existing directory. The generated project contains the engine, one worked example, the MCP runtime, and deployment workflows, without this canonical site's landing files or history.
+2. **Replace the example** -- the initializer changes project identity and display labels only. The worked ISO/NIST records remain until you replace them. See [Replacing example data](#replacing-example-data) and [`data/_schema.md`](data/_schema.md).
+3. **Validate and build** -- run `node scripts/validate.js` and `node scripts/build.js`, then open `docs/index.html`.
+4. **Check freshness** -- run `node scripts/verify.js`. On the untouched example it exits 1 and lists every record as stale, because those records were last reviewed on 2026-07-21 and the review window is 90 days. That is the check working, not a broken setup. It passes once your own records carry real, recent review dates.
+5. **Deploy** -- create a GitHub repository, set Pages to **GitHub Actions**, and push to `main`. The included workflow builds and publishes `docs/`. See [Deployment](DEPLOYMENT.md) for custom domains and subpaths.
+
+A dated [initializer run](audits/initializer-run-2026-12-27.md) records this path end to end with a different domain, including which steps are manual.
+
+## About this repository
 
 This repository is an internal-first open utility maintained by [PAICE.work](https://paice.work/) PBC. It supports active reference projects inside the PAICE and Snap Synapse portfolios. Public issues and contributions are welcome on a best-effort basis.
 
-## Project status
+### Project documents
 
 - [Intent and viable end state](INTENT.md)
 - [Roadmap](INTENT.md#roadmap)
@@ -20,34 +104,19 @@ This repository is an internal-first open utility maintained by [PAICE.work](htt
 
 Maintainers of public registries, comparison databases, compliance maps, and other structured references where claims need sources, review dates, and machine-readable output.
 
-## What problem it solves
-
-Structured references often duplicate the same claims across a website, API, search index, and agent interface. This template keeps one typed source in plain text, validates its relationships and review dates, and generates consistent human- and machine-readable outputs.
-
 ## Canonical URL
 
 https://knowledge-as-code.com/
 
 ## What it produces
 
-**[Live demo →](https://knowledge-as-code.com/demo/)** — the output of this template's example data, deployed on GitHub Pages. Includes a searchable HTML site, coverage matrix, timeline, comparison tool, and JSON API.
+**[Live demo →](https://knowledge-as-code.com/demo/)** — the output of this template's example data, deployed on GitHub Pages.
 
 Maintainer-operated implementations of this architecture:
 
 - [AI Tool Watch](https://aitool.watch/) — AI model capabilities across 12 products
 - [Every AI Law](https://everyailaw.com/) — global AI regulatory landscape
 - [Virtual Classroom Watch](https://VirtualClassroom.watch/) — virtual classroom and meeting standards
-
-## Quick Start
-
-1. **Clone this generator** -- `git clone https://github.com/snapsynapse/knowledge-as-code-template.git`.
-2. **Create a clean project** -- from the generator checkout, run `node scripts/init.js ../my-knowledge-base`. The guided initializer asks for the reference name, URL, repository, and plain-language names for the four entity roles. It changes project identity and display labels; the worked ISO/NIST teaching fixture remains until you replace it.
-3. **Enter the generated project** -- `cd ../my-knowledge-base`. It contains the engine, one worked example, the MCP runtime, and deployment workflows without this canonical site's landing files or history.
-4. **Validate and build** -- run `node scripts/validate.js` and `node scripts/build.js`, then open `docs/index.html`.
-5. **Deploy** -- create a GitHub repository, set Pages to **GitHub Actions**, and push to `main`. The included workflow builds and publishes `docs/`. See [Deployment](DEPLOYMENT.md) for custom domains and subpaths.
-6. **Replace the example** -- use [`data/_schema.md`](data/_schema.md) and the worked records under `data/examples/` as the starting point for your domain.
-
-For a reproducible non-interactive project using the starter labels, run `node scripts/init.js ../my-knowledge-base --defaults`. The initializer refuses to overwrite an existing target directory.
 
 ## Output Policy
 
@@ -78,9 +147,9 @@ This canonical repository tracks only the generated `demo/` published at `https:
 project.yml          # Domain configuration (edit this first)
 data/
   examples/          # Example data (replace with your own)
-    primary/         # Stable anchor entities (e.g., requirements, obligations)
-    container/       # Grouping entities (e.g., frameworks, regulations)
-    authority/       # Source entities (e.g., organizations, regulators)
+    requirements/    # Primary: stable anchor entities
+    frameworks/      # Container: grouping entities
+    organizations/   # Authority: source entities
     mapping/         # index.yml connecting containers to primaries
 scripts/
   init.js            # Clean-project initializer (canonical repo only)
@@ -171,7 +240,7 @@ Entity filenames and mapping IDs must be lowercase slug IDs: `a-z`, `0-9`, and s
 
 The template ships with example data in `data/examples/` (ISO/IEC 27001, NIST CSF). To replace it with your own domain:
 
-1. **Update `project.yml`** -- rename entity types, groups, statuses, and colors to match your domain. The directory names under `entities.*.directory` control where the build script looks for files.
+1. **Update `project.yml`** -- rename entity types, groups, statuses, and colors to match your domain. Validation rejects any entity whose group or status is not listed here. The directory names under `entities.*.directory` control where the build script looks for files.
 
 2. **Delete example files** -- remove the contents of `data/examples/requirements/`, `data/examples/frameworks/`, `data/examples/organizations/`, and `data/examples/mapping/index.yml`.
 
@@ -180,6 +249,8 @@ The template ships with example data in `data/examples/` (ISO/IEC 27001, NIST CS
 4. **Update the mapping file** -- create entries in `data/examples/mapping/index.yml` that connect your containers to your primaries.
 
 5. **Validate and build:**
+
+   Literal
    ```bash
    node scripts/validate.js   # Check cross-references
    node scripts/build.js      # Generate the site
@@ -187,6 +258,7 @@ The template ships with example data in `data/examples/` (ISO/IEC 27001, NIST CS
 
 For repo-level verification before opening a PR, prefer:
 
+Literal
 ```bash
 npm run eval
 ```
@@ -201,6 +273,7 @@ The mapping keys `regulation` and `obligations` are stable 1.x wire keys even wh
 
 ## Commands
 
+Literal
 ```bash
 node scripts/build.js      # Build the site (or: npm run build)
 node scripts/validate.js   # Validate cross-references (or: npm run validate)
@@ -248,6 +321,7 @@ The MCP server exposes your knowledge base as tools that AI agents can call. Too
 
 **Add to Claude Code** (or any MCP-compatible client) via `mcp.json`:
 
+Literal
 ```json
 {
   "mcpServers": {
@@ -262,6 +336,7 @@ The MCP server exposes your knowledge base as tools that AI agents can call. Too
 
 **Test it directly:**
 
+Literal
 ```bash
 node mcp-server.js
 ```
@@ -293,7 +368,7 @@ Three fixed tools are always present regardless of config: `search`, `get_matrix
 
 ## Verification
 
-`node scripts/verify.js` detects stale, never-reviewed, future-dated, and invalid entities; checks required evidence URLs; and validates cross-reference completeness. A weekly GitHub Actions workflow runs the deterministic checks and opens an issue when review is needed. It does not independently establish factual accuracy. An optional executable JSONL contract lets maintainers attach a local model, hosted service, browser workflow, or human-review adapter without changing the core.
+`node scripts/verify.js` detects stale, never-reviewed, future-dated, and invalid entities; checks required evidence URLs; and validates cross-reference completeness. In projects created from the template, a weekly GitHub Actions workflow runs the deterministic checks and opens an issue when review is needed. It does not independently establish factual accuracy. An optional executable JSONL contract lets maintainers attach a local model, hosted service, browser workflow, or human-review adapter without changing the core.
 
 See [VERIFICATION.md](VERIFICATION.md) for the deterministic checks, CI integration, and extension contract.
 

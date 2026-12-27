@@ -11,6 +11,9 @@ permissions:
 
 jobs:
   verify:
+    # The canonical repository's example records are a teaching fixture, so its schedule is off.
+    # Projects created from the template keep the weekly run. Manual runs work everywhere.
+    if: github.event_name != 'schedule' || github.repository != 'snapsynapse/knowledge-as-code-template'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,10 +24,12 @@ jobs:
       - name: Run verifier
         id: verify
         run: |
+          # Redirect instead of piping: in a pipe, $? is the last command's status, not the verifier's.
           set +e
-          node scripts/verify.js | tee verify-output.txt
+          node scripts/verify.js > verify-output.txt 2>&1
           echo "exit_code=$?" >> "$GITHUB_OUTPUT"
           set -e
+          cat verify-output.txt
 
       - name: Ensure 'knowledge-drift' label exists
         if: steps.verify.outputs.exit_code != '0'

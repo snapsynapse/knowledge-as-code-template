@@ -56,7 +56,7 @@ The script exits with code 0 when every configured check passes, code 1 when rev
 
 ## GitHub Actions Workflow
 
-The included workflow (`.github/workflows/verify.yml`) runs verification on a weekly schedule (Mondays at 9am UTC) and can be triggered manually via `workflow_dispatch`.
+The included workflow (`.github/workflows/verify.yml`) runs verification on a weekly schedule (Mondays at 9am UTC) and can be triggered manually via `workflow_dispatch`. The schedule is skipped in the canonical Knowledge-as-Code repository, whose example records are a teaching fixture. Projects created from the template run it.
 
 The workflow captures the verifier exit code explicitly, stores it in a step output, and then opens or updates a drift issue when verification fails. That keeps the automation actionable without relying on `continue-on-error`.
 

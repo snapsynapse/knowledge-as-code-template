@@ -14,10 +14,26 @@ pattern.
 
 ## [Unreleased]
 
+### Downstream action
+- Projects created from this template should take two of the fixes below by hand, because the initializer copied the affected files: `.github/workflows/verify.yml`, and the `decode()` function in `scripts/check-search.mjs` and `scripts/check-production-search.mjs`. The first matters most. Until it is patched, the weekly check cannot open a drift issue.
+
+### Added
+- Added regression tests for the README conversion example and trial, the weekly verification workflow's exit code, and the search-audit entity decoder.
+- Added a dated [initializer run](audits/initializer-run-2026-12-27.md) from a synthetic domain to a site and JSON API, with its manual steps.
+
 ### Changed
+- Led the README with one source file becoming a page and a JSON API item, followed by a local trial, ahead of the ontology and deployment detail.
+- Explained in the README and in generated project READMEs that `verify.js` exits 1 on the untouched example once its records pass the review window.
+- Asked crawlers to skip repository documents on the canonical domain through `robots.txt`.
+- Limited the weekly verification schedule to projects created from the template. The canonical example is a teaching fixture; manual runs still work here.
+- Closed out the roadmap in `INTENT.md` as not built and not scheduled.
 - Pinned all three accessibility scan surfaces to A11y Audit v3.1.0 at its verified immutable commit, selected Node.js 22 explicitly for the scanner, and adopted the fail-closed major-findings policy.
 
 ### Fixed
+- Fixed the weekly verification workflow, which piped the verifier into `tee` and recorded `tee`'s exit code. The step recorded success whatever the verifier found, so no drift issue was opened even after the example records went stale.
+- Decoded XML entities in one pass in both search-audit scripts, so `&amp;lt;` stays `&lt;`. The decoder now also covers `&apos;` and numeric references, and the production check decodes the live canonical URL.
+- Corrected the example directory names in the README project structure and the implementation state of the search checks in `ops/search-indexing.md`.
+- Refreshed the `README.md` content hash, which had failed CI since the 2026-12-10 project-status badge.
 - Repaired shared generated-site and canonical landing contrast, link distinction, decorative marker, matrix-label, and theme-control behavior found while scanning all 45 required routes.
 
 ## [1.2.0] - 2026-09-05

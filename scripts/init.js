@@ -167,6 +167,8 @@ node scripts/verify.js
 node scripts/check-links.js
 \`\`\`
 
+On the untouched example, \`verify.js\` exits 1 once its records are past the 90-day review window. That is the freshness check working. It passes when your own records carry real, recent review dates.
+
 Open \`docs/index.html\` after building. To publish, set GitHub Pages to **GitHub Actions** and push to \`main\`. See \`DEPLOYMENT.md\` for custom-domain and subpath profiles.
 
 ## Edit the reference

@@ -1,5 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /INTENT.md
+Disallow: /ROADMAP.md
+Disallow: /README.md
+Disallow: /handoffs/
 
 Sitemap: https://knowledge-as-code.com/sitemap.xml
 Sitemap: https://knowledge-as-code.com/demo/sitemap.xml

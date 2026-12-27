@@ -2,11 +2,9 @@
 title: "Search indexing"
 purpose: "Property-specific index policy, evidence governance, action ledger, and console follow-up for knowledge-as-code.com."
 status: active
-updated: 2026-08-20
+updated: 2026-12-27
 owner: "snapsynapse"
 open_tasks:
-  - "Implement the repository search contract (search-audit.config.json plus offline and production validators)"
-  - "Emit JSON-LD on demo bridge pages"
   - "Decide whether /.well-known/assistant-guide.txt stays a sitemap entry"
 ---
 # Search indexing
@@ -61,6 +59,7 @@ than wall clock, so generated output is reproducible and safe to diff in CI.
 | The 22 pages in `demo/sitemap.xml` | Index, in `demo/sitemap.xml` only | Reference implementation, the substantive reader destinations |
 | `/404.html`, `/demo/404.html` | `noindex`, omit from every sitemap | Not content destinations |
 | `robots.txt`, both sitemaps, `/llms.txt`, `/demo/llms.txt`, `/demo/agents.json`, `/demo/index.xml`, `/demo/api/v1/*.json` | Crawlable machine surfaces, omit from HTML sitemaps | Machine consumption, not canonical HTML |
+| `/INTENT.md`, `/ROADMAP.md`, `/README.md`, `/handoffs/` | `Disallow` in `robots.txt` | Repository documents, fetchable only because Pages serves the branch root. `Disallow` asks crawlers to skip them; it does not block a fetch. |
 | `/data/examples/**.md` | Crawlable, omit from sitemaps | Published deliberately for the landing page's "see the source" links. Expect these under `Crawled - currently not indexed`. |
 | `/assistant-guide.txt` and `/.well-known/assistant-guide.txt` | Crawlable machine surfaces | Byte-identical duplicates at two paths. Only the `.well-known` copy is in a sitemap. See open policy decision below. |
 | `www` to bare, `http` to `https` | Expected redirects | A domain property sees every host and scheme variant |
@@ -116,17 +115,13 @@ an action that returned nothing.
 
 | Lane | Command | State |
 |---|---|---|
-| Offline search contract | `node scripts/check-search.mjs` | Not yet implemented. See open task. |
-| Production search contract | `node scripts/check-production-search.mjs` | Not yet implemented. See open task. |
+| Offline search contract | `node scripts/check-search.mjs` | Implemented, in CI |
+| Production search contract | `node scripts/check-production-search.mjs` | Implemented, runs on release publish and manual dispatch |
 | Cross-reference validation | `node scripts/validate.js` | Implemented, in CI |
 | Freshness and drift | `node scripts/verify.js` | Implemented, weekly workflow |
 | Link integrity | `KAC_LINK_CHECK_DIR=demo node scripts/check-links.js` | Implemented |
 | Content hashes | `./scripts/validate-hashes.sh` | Implemented, in CI |
 | Contract and surface evals | `node scripts/eval.js` | Implemented, in CI |
-
-Until the two search contracts exist, the 2026-08-20 checks stand as the
-evidence, and equivalent checks must be re-run by hand at each review. That is
-the reason the contract is the top open task.
 
 ## Evidence governance
 

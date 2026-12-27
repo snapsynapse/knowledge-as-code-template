@@ -47,7 +47,7 @@ files:
 
   - path: README.md
     role: protocol
-    hash: sha256:1a7908fd2a2b216265007828a939ed06c0f60e65d2e1a0695e1b6624669b37b2
+    hash: sha256:7b0d2c8e9f9a9d0ad88bc2d0a8a74ecf4d6b19f5accaae56b3010df72519d342
     note: Template overview
 
   - path: favicon.svg
@@ -92,7 +92,7 @@ files:
 
   - path: scripts/init.js
     role: tooling
-    hash: sha256:5272570d8383a76c57a490c796da0da44a73bdfc412dfefd9e03da9c123fc443
+    hash: sha256:53d4f4b6d92981822ab44a2da0450123bcef1f4e15a3d32056bb2284f16b9a63
     note: Clean-project initializer
 
   - path: scripts/validate.js
@@ -214,6 +214,21 @@ files:
     role: tooling
     hash: sha256:003d194b68bac9d365bdfe542dca76360a57d41bf2bb21edcf99755839873c53
     note: Website workflow and upgrade regressions
+
+  - path: tests/readme-conversion.test.js
+    role: tooling
+    hash: sha256:e45e63f2c23f78c81ed1d39b74479a26a3268e1e8743a6dd8088e02d515b9d80
+    note: README conversion example and trial
+
+  - path: tests/verify-workflow.test.js
+    role: tooling
+    hash: sha256:acc9fcb8a8d4b0a34cb5c1e36f0f308f29cbf4fec883dd46800cbc6ce7eb91ca
+    note: Weekly verification workflow exit code
+
+  - path: tests/search-decode.test.js
+    role: tooling
+    hash: sha256:a2e980f6625eaaa0c169b1cc515fe66c62dd0ba95db3f436a2168a08150c6d75
+    note: Single-pass entity decoding in both search checks
 
   - path: tests/guide-contract.test.js
     role: tooling

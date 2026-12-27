@@ -47,7 +47,7 @@ files:
 
   - path: README.md
     role: protocol
-    hash: sha256:7b0d2c8e9f9a9d0ad88bc2d0a8a74ecf4d6b19f5accaae56b3010df72519d342
+    hash: sha256:beae43658476761c4186f0e5ab294f7924c928071109f77669b74e5ef418bb61
     note: Template overview
 
   - path: favicon.svg
@@ -187,7 +187,7 @@ files:
 
   - path: VERIFICATION.md
     role: protocol
-    hash: sha256:342c65c3dee9f888d59cba12a2a3acb016e44aa44762a57b58c836d1dc45949e
+    hash: sha256:2b25428acaed288a780c17f4c6449ebefba042d2b0f54b6eee916de113e92d86
     note: Structural and external verification boundaries
 
   - path: tests/documentation-examples.test.js
@@ -222,7 +222,7 @@ files:
 
   - path: tests/verify-workflow.test.js
     role: tooling
-    hash: sha256:acc9fcb8a8d4b0a34cb5c1e36f0f308f29cbf4fec883dd46800cbc6ce7eb91ca
+    hash: sha256:b579b3ce0b6cc591d7d3ada27eb1dcd5153492dde6f3ca030b44b37cecce52a7
     note: Weekly verification workflow exit code
 
   - path: tests/search-decode.test.js

@@ -25,6 +25,7 @@ pattern.
 - Led the README with one source file becoming a page and a JSON API item, followed by a local trial, ahead of the ontology and deployment detail.
 - Explained in the README and in generated project READMEs that `verify.js` exits 1 on the untouched example once its records pass the review window.
 - Asked crawlers to skip repository documents on the canonical domain through `robots.txt`.
+- Limited the weekly verification schedule to projects created from the template. The canonical example is a teaching fixture; manual runs still work here.
 - Closed out the roadmap in `INTENT.md` as not built and not scheduled.
 - Pinned all three accessibility scan surfaces to A11y Audit v3.1.0 at its verified immutable commit, selected Node.js 22 explicitly for the scanner, and adopted the fail-closed major-findings policy.
 

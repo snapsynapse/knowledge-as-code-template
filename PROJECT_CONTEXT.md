@@ -43,4 +43,4 @@ Documentation is terse, engineering-oriented, and precise — favors numbered qu
 - `docs/` — template-default generated output; `demo/` — this repo's canonical reference build
 - `MANIFEST.yaml` + `scripts/validate-hashes.sh` — content-provenance hash verification, checked in CI when present
 - `.github/workflows/build.yml` — push/PR CI: hash verification, cross-reference validation, sanity builds of both `docs/` and `demo/`
-- `.github/workflows/verify.yml` — weekly (Mon 09:00 UTC) staleness/drift check that files a GitHub issue on failure
+- `.github/workflows/verify.yml` — weekly (Mon 09:00 UTC) staleness/drift check that files a GitHub issue on failure in generated projects; the schedule is skipped in this repository

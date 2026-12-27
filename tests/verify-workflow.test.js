@@ -19,6 +19,17 @@ function verifierStep() {
     return match[1].replace(/^ {10}/gm, '');
 }
 
+test('weekly schedule is skipped only in the canonical repository', () => {
+    const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/verify.yml'), 'utf8');
+    const condition = workflow.match(/^  verify:\n(?:    #.*\n)*    if: (.+)$/m)?.[1];
+    assert.ok(condition, 'verify job must declare its repository condition');
+    const runs = new Function('github', `return ${condition};`);
+    const canonical = 'snapsynapse/knowledge-as-code-template';
+    assert.equal(runs({ event_name: 'schedule', repository: canonical }), false);
+    assert.equal(runs({ event_name: 'workflow_dispatch', repository: canonical }), true);
+    assert.equal(runs({ event_name: 'schedule', repository: 'example/reference' }), true);
+});
+
 test('weekly workflow reports the verifier exit code, not a pipe or redirect status', t => {
     const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'kac-verify-workflow-'));
     t.after(() => fs.rmSync(sandbox, { recursive: true, force: true }));

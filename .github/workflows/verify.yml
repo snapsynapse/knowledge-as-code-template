@@ -11,6 +11,9 @@ permissions:
 
 jobs:
   verify:
+    # The canonical repository's example records are a teaching fixture, so its schedule is off.
+    # Projects created from the template keep the weekly run. Manual runs work everywhere.
+    if: github.event_name != 'schedule' || github.repository != 'snapsynapse/knowledge-as-code-template'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

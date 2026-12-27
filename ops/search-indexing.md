@@ -118,7 +118,7 @@ an action that returned nothing.
 | Offline search contract | `node scripts/check-search.mjs` | Implemented, in CI |
 | Production search contract | `node scripts/check-production-search.mjs` | Implemented, runs on release publish and manual dispatch |
 | Cross-reference validation | `node scripts/validate.js` | Implemented, in CI |
-| Freshness and drift | `node scripts/verify.js` | Implemented, weekly workflow |
+| Freshness and drift | `node scripts/verify.js` | Implemented, manual here; weekly in generated projects |
 | Link integrity | `KAC_LINK_CHECK_DIR=demo node scripts/check-links.js` | Implemented |
 | Content hashes | `./scripts/validate-hashes.sh` | Implemented, in CI |
 | Contract and surface evals | `node scripts/eval.js` | Implemented, in CI |

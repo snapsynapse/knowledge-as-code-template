@@ -26,6 +26,14 @@ function extractUrls(content) {
         .map(url => url.replace(/[.,;:!?]+$/, '')))];
 }
 
+function integerSetting(value, name, minimum) {
+    if (typeof value !== 'string' || !/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) < minimum) {
+        console.error(`Error: ${name} must be a ${minimum === 0 ? 'non-negative' : 'positive'} integer.`);
+        process.exit(2);
+    }
+    return Number(value);
+}
+
 function runExternalVerifier(entities) {
     const command = process.env.KAC_VERIFY_COMMAND;
     if (!command) return { errors: 0, ran: false };
@@ -33,7 +41,9 @@ function runExternalVerifier(entities) {
     let args = [];
     try {
         args = JSON.parse(process.env.KAC_VERIFY_ARGS || '[]');
-        if (!Array.isArray(args) || args.some(arg => typeof arg !== 'string')) throw new Error('expected a JSON array of strings');
+        if (!Array.isArray(args) || args.some(arg => typeof arg !== 'string' || arg.includes('\0'))) {
+            throw new Error('expected a JSON array of strings without null bytes');
+        }
     } catch (error) {
         console.error(`Error: KAC_VERIFY_ARGS must be a JSON array of strings (${error.message}).`);
         process.exit(2);
@@ -47,11 +57,7 @@ function runExternalVerifier(entities) {
         urls: entity.urls,
         content: entity.content
     })).join('\n') + '\n';
-    const timeout = parseInt(process.env.KAC_VERIFY_TIMEOUT_MS || '60000', 10);
-    if (!Number.isFinite(timeout) || timeout < 1) {
-        console.error('Error: KAC_VERIFY_TIMEOUT_MS must be a positive integer.');
-        process.exit(2);
-    }
+    const timeout = integerSetting(process.env.KAC_VERIFY_TIMEOUT_MS ?? '60000', 'KAC_VERIFY_TIMEOUT_MS', 1);
     const result = spawnSync(command, args, {
         cwd: process.cwd(),
         encoding: 'utf8',
@@ -77,7 +83,7 @@ function runExternalVerifier(entities) {
             errors++;
             continue;
         }
-        if (!review.id || !review.role || typeof review.status !== 'string') {
+        if (typeof review?.id !== 'string' || typeof review.role !== 'string' || typeof review.status !== 'string') {
             console.log('  ERROR: external verifier result requires string fields "id", "role", and "status"');
             errors++;
             continue;
@@ -97,7 +103,7 @@ function runExternalVerifier(entities) {
         const issues = Array.isArray(review.issues) ? review.issues : [];
         const passes = ['current', 'pass', 'ok'].includes(review.status.toLowerCase());
         console.log(`  ${passes ? 'OK' : 'REVIEW'}: ${review.role}/${review.id} — ${review.status}`);
-        for (const issue of issues) console.log(`    - ${String(issue)}`);
+        for (const issue of issues) console.log(`    - ${typeof issue === 'string' ? issue : JSON.stringify(issue)}`);
         if (!passes) errors++;
     }
     for (const entity of entities) {
@@ -119,20 +125,38 @@ function verify() {
         : path.join(ROOT, 'project.yml');
     if (!fs.existsSync(configPath)) {
         console.error('Error: project.yml not found.');
-        process.exit(1);
-    }
-
-    const config = parseYaml(fs.readFileSync(configPath, 'utf-8'));
-    const projectRoot = path.dirname(configPath);
-    const stalenessDays = parseInt(config.verification?.staleness_days || '90', 10);
-    if (!Number.isFinite(stalenessDays) || stalenessDays < 0) {
-        console.error('Error: verification.staleness_days must be a non-negative integer.');
         process.exit(2);
     }
-    const now = process.env.KAC_NOW ? new Date(process.env.KAC_NOW) : new Date();
-    if (Number.isNaN(now.getTime())) {
+
+    let config;
+    try {
+        config = parseYaml(fs.readFileSync(configPath, 'utf-8'));
+    } catch (error) {
+        console.error(`Error: cannot read verification configuration: ${error.message}`);
+        process.exit(2);
+    }
+    const projectRoot = path.dirname(configPath);
+    const verification = config.verification ?? {};
+    if (typeof verification !== 'object' || Array.isArray(verification)) {
+        console.error('Error: verification must be a mapping.');
+        process.exit(2);
+    }
+    const stalenessDays = integerSetting(verification.staleness_days ?? '90', 'verification.staleness_days', 0);
+    const requiredEvidenceRoles = verification.require_evidence_roles ?? [];
+    if (!Array.isArray(requiredEvidenceRoles) ||
+        requiredEvidenceRoles.some(role => !['primary', 'container', 'authority'].includes(role))) {
+        console.error('Error: verification.require_evidence_roles must list only primary, container or authority.');
+        process.exit(2);
+    }
+    const clock = process.env.KAC_NOW;
+    const now = clock === undefined ? new Date() : new Date(clock);
+    // Date accepts non-ISO strings and silently rolls February 29 into March in common years.
+    const date = clock?.slice(0, 10);
+    if (Number.isNaN(now.getTime()) || (clock !== undefined &&
+        (!/^\d{4}-\d{2}-\d{2}(?:$|T\d{2}:\d{2})/i.test(clock) ||
+         new Date(date + 'T00:00:00Z').toISOString().slice(0, 10) !== date))) {
         console.error('Error: KAC_NOW must be a valid ISO-8601 date or timestamp.');
-        process.exit(1);
+        process.exit(2);
     }
 
     console.log('Knowledge Base Verification Report');
@@ -257,9 +281,6 @@ function verify() {
     // 3. Evidence metadata check
     // -----------------------------------------------------------------------
     console.log('--- Evidence Check ---\n');
-    const requiredEvidenceRoles = Array.isArray(config.verification?.require_evidence_roles)
-        ? config.verification.require_evidence_roles
-        : [];
     let evidenceErrors = 0;
     for (const entity of allEntities) {
         for (const url of entity.urls) {

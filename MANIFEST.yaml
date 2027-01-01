@@ -102,7 +102,7 @@ files:
 
   - path: scripts/verify.js
     role: tooling
-    hash: sha256:61c8d1848da6f6968cfa90c27a977313fc258f90547fd858d324b8f12d8ae87b
+    hash: sha256:e9634c23f2ed912e76e80498d8a9d2158ce49f0c6651c0e3d719338113e0cd32
     note: Staleness / freshness checker
 
   - path: scripts/lib/urls.js
@@ -122,7 +122,7 @@ files:
 
   - path: scripts/eval.js
     role: tooling
-    hash: sha256:f87c45678844465c5d84bb838664802cfa3aeaab397f3b60cddda33a6ad4a043
+    hash: sha256:131a3764a79dcd82d8be65f1d55488396f571a98eadf2d98558de467ab393b9c
     note: Behavioral and security regression suite
 
   - path: mcp-server.js
@@ -187,7 +187,7 @@ files:
 
   - path: VERIFICATION.md
     role: protocol
-    hash: sha256:2b25428acaed288a780c17f4c6449ebefba042d2b0f54b6eee916de113e92d86
+    hash: sha256:45b6b1426ad4daa062436e8acc893ae7f0ae280647862eb8106b6a0b1e1fa8e0
     note: Structural and external verification boundaries
 
   - path: tests/documentation-examples.test.js
@@ -207,7 +207,7 @@ files:
 
   - path: tests/validation-contract.test.js
     role: tooling
-    hash: sha256:c626e168fa42a0eb9f4c62428d58bdae8cb12ebff726ede2b53d6c4f32437f20
+    hash: sha256:e43538b261a9b6712e10fa88cf4159171fd871ff4d42b9aa3f1a77ef46975c1b
     note: Cross-entry-point relationship and rendering regressions
 
   - path: tests/public-workflow.test.js
@@ -222,7 +222,7 @@ files:
 
   - path: tests/verify-workflow.test.js
     role: tooling
-    hash: sha256:b579b3ce0b6cc591d7d3ada27eb1dcd5153492dde6f3ca030b44b37cecce52a7
+    hash: sha256:530086c6b1be9c40908401e1f47268a2034fc77ac219cd91b4eb100b89e957be
     note: Weekly verification workflow exit code
 
   - path: tests/search-decode.test.js

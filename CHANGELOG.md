@@ -15,7 +15,8 @@ pattern.
 ## [Unreleased]
 
 ### Downstream action
-- Projects created from this template should take two of the fixes below by hand, because the initializer copied the affected files: `.github/workflows/verify.yml`, and the `decode()` function in `scripts/check-search.mjs` and `scripts/check-production-search.mjs`. The first matters most. Until it is patched, the weekly check cannot open a drift issue.
+- Existing projects should copy the updated `scripts/verify.js` and `.github/workflows/verify.yml` together. Configuration errors now fail the workflow. Only review findings open drift issues.
+- Apply the single-pass `decode()` fix to any copied versions of `scripts/check-search.mjs` and `scripts/check-production-search.mjs`.
 
 ### Added
 - Added regression tests for the README conversion example and trial, the weekly verification workflow's exit code, and the search-audit entity decoder.
@@ -30,6 +31,7 @@ pattern.
 - Pinned all three accessibility scan surfaces to A11y Audit v3.1.0 at its verified immutable commit, selected Node.js 22 explicitly for the scanner, and adopted the fail-closed major-findings policy.
 
 ### Fixed
+- Rejected malformed external review records that could pass through type coercion or stop verification without a summary. The verifier also rejects partial integers and invalid evidence-role lists.
 - Fixed the weekly verification workflow, which piped the verifier into `tee` and recorded `tee`'s exit code. The step recorded success whatever the verifier found, so no drift issue was opened even after the example records went stale.
 - Decoded XML entities in one pass in both search-audit scripts, so `&amp;lt;` stays `&lt;`. The decoder now also covers `&apos;` and numeric references, and the production check decodes the live canonical URL.
 - Corrected the example directory names in the README project structure and the implementation state of the search checks in `ops/search-indexing.md`.

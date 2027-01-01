@@ -1018,7 +1018,7 @@ function evalDocsConsistency() {
     assertIncludes(readme, '`docs/` is transient local output');
     assert.ok(!readme.includes('deploys to GitHub Pages automatically'), 'README should not claim automatic deployment.');
     assert.ok(!verification.includes('continue-on-error: true'), 'Verification docs should reflect current workflow implementation.');
-    assertIncludes(verifyWorkflow, 'echo "exit_code=$?" >> "$GITHUB_OUTPUT"');
+    assertIncludes(verifyWorkflow, 'echo "exit_code=$code" >> "$GITHUB_OUTPUT"');
     assertIncludes(intent, 'internal-first open utility');
     assertIncludes(intent, '### GuideCheck implementation');
     assertIncludes(intent, '### Voluntary implementation registry');

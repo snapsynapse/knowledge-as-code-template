@@ -37,7 +37,7 @@ test('weekly workflow reports the verifier exit code, not a pipe or redirect sta
         fs.cpSync(path.join(ROOT, item), path.join(sandbox, item), { recursive: true });
     }
 
-    const run = (now, extra = {}) => {
+    const run = (now, extra = {}, expectedStatus = 0) => {
         const output = path.join(sandbox, 'github-output.txt');
         fs.rmSync(output, { force: true });
         const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('KAC_')));
@@ -46,14 +46,20 @@ test('weekly workflow reports the verifier exit code, not a pipe or redirect sta
             env: { ...env, KAC_NOW: now, GITHUB_OUTPUT: output, ...extra },
             encoding: 'utf8'
         });
-        assert.equal(result.status, 0, `Workflow step must finish: ${result.stdout}${result.stderr}`);
+        assert.equal(result.status, expectedStatus, `Unexpected workflow status: ${result.stdout}${result.stderr}`);
         return { code: fs.readFileSync(output, 'utf8').trim(), report: fs.readFileSync(path.join(sandbox, 'verify-output.txt'), 'utf8') };
     };
 
     assert.equal(run('2026-07-22T00:00:00Z').code, 'exit_code=0');
+    assert.equal(run('2026-07-21T23:00:00-06:00').code, 'exit_code=0');
+    for (const invalid of ['2027-02-29', '2026-02-30T00:00:00Z', '2026', '']) {
+        const rejected = run(invalid, {}, 2);
+        assert.equal(rejected.code, 'exit_code=2');
+        assert.match(rejected.report, /KAC_NOW/);
+    }
     const stale = run('2027-07-22T00:00:00Z');
     assert.equal(stale.code, 'exit_code=1');
     assert.match(stale.report, /REVIEW REQUIRED/);
-    const misconfigured = run('2026-07-22T00:00:00Z', { KAC_VERIFY_COMMAND: './missing', KAC_VERIFY_ARGS: 'not json' });
+    const misconfigured = run('2026-07-22T00:00:00Z', { KAC_VERIFY_COMMAND: './missing', KAC_VERIFY_ARGS: 'not json' }, 2);
     assert.equal(misconfigured.code, 'exit_code=2');
 });

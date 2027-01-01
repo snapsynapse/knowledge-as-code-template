@@ -192,3 +192,72 @@ test('provision metadata at end of file is accepted without a following section'
     const provision = parseProvisionSection('## Minimal\n\n| Property | Value |\n| --- | --- |\n| Obligation | access-control |');
     assert.equal(provision.obligation, 'access-control');
 });
+
+test('verification rejects misconfigured review windows and evidence requirements', t => {
+    const dir = copyProject(t);
+    const file = path.join(dir, 'project.yml');
+    const config = fs.readFileSync(file, 'utf8');
+    for (const [value, field] of [
+        ['staleness_days: 12.5', 'staleness_days'],
+        ['staleness_days: 90days', 'staleness_days'],
+        ['staleness_days: false', 'staleness_days'],
+        ['require_evidence_roles: container', 'require_evidence_roles'],
+        ['require_evidence_roles:\n    - contaner', 'require_evidence_roles']
+    ]) {
+        fs.writeFileSync(file, config.replace(/  staleness_days: 90\n  require_evidence_roles:\n    - container/, '  ' + value));
+        const result = run(dir, 'scripts/verify.js');
+        assert.equal(result.status, 2, value);
+        assert.ok(result.stderr.includes('verification.' + field), result.stderr);
+    }
+    fs.writeFileSync(file, config.replace('staleness_days: 90', 'staleness_days: 0'));
+    assert.equal(run(dir, 'scripts/verify.js').status, 0);
+});
+
+test('external review only accepts correctly typed results and integer timeouts', t => {
+    const dir = copyProject(t);
+    const adapter = path.join(dir, 'review.js');
+    fs.writeFileSync(adapter, `
+        const rows = require('node:fs').readFileSync(0, 'utf8').trim().split('\\n');
+        for (const line of rows) {
+            const { id, role } = JSON.parse(line);
+            const record = { id, role, status: 'OK' };
+            if (process.argv[2] === 'null') console.log('null');
+            else {
+                if (process.argv[2] === 'issues') {
+                    record.status = 'review';
+                    record.issues = [{ toString: false }];
+                } else if (process.argv[2]) record[process.argv[2]] = [record[process.argv[2]]];
+                console.log(JSON.stringify(record));
+            }
+        }
+    `);
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('KAC_')));
+    function verify(mode, timeout = '10000') {
+        return spawnSync(process.execPath, ['scripts/verify.js'], {
+            cwd: dir, encoding: 'utf8',
+            env: {
+                ...env, KAC_NOW: '2026-07-21T00:00:00Z', KAC_VERIFY_COMMAND: process.execPath,
+                KAC_VERIFY_ARGS: JSON.stringify([adapter, mode]), KAC_VERIFY_TIMEOUT_MS: timeout
+            }
+        });
+    }
+    assert.equal(verify('').status, 0);
+    for (const mode of ['id', 'role', 'status', 'null']) {
+        const result = verify(mode);
+        assert.equal(result.status, 1, mode);
+        assert.match(result.stdout, /requires string fields/);
+        assert.match(result.stdout, /REVIEW REQUIRED/);
+        assert.equal(result.stderr, '');
+    }
+    const structured = verify('issues');
+    assert.equal(structured.status, 1);
+    assert.match(structured.stdout, /"toString":false/);
+    assert.match(structured.stdout, /REVIEW REQUIRED/);
+    assert.equal(structured.stderr, '');
+    const invalidArg = verify('a\0b');
+    assert.equal(invalidArg.status, 2);
+    assert.match(invalidArg.stderr, /KAC_VERIFY_ARGS/);
+    const invalid = verify('', '10000ms');
+    assert.equal(invalid.status, 2);
+    assert.match(invalid.stderr, /KAC_VERIFY_TIMEOUT_MS/);
+});

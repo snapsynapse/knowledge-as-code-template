@@ -44,6 +44,8 @@ verification:
     - container
 ```
 
+The review window defaults to 90 days. Use a non-negative whole number. A value of 0 requires a review on the current UTC date. For reproducible checks set `KAC_NOW` to a calendar date (`YYYY-MM-DD`) or ISO timestamp with an explicit time zone. List required evidence roles as YAML list items using the keys `primary`, `container` or `authority`. An empty list (`[]`) disables the evidence requirement.
+
 When you review an entity and confirm its content is current, update the date. Entities without `last_verified` are reported as "never verified."
 
 ## Running Verification
@@ -52,19 +54,19 @@ When you review an entity and confirm its content is current, update the date. E
 node scripts/verify.js
 ```
 
-The script exits with code 0 when every configured check passes, code 1 when review is required, and code 2 for an invalid external-verifier configuration. Stale, never-verified, invalid-date, mapping, evidence, and external-review findings all produce a nonzero result.
+The script exits with code 0 when every configured check passes, code 1 when review is required, and code 2 for an invalid verification configuration. Stale, never-verified, invalid-date, mapping, evidence, and external-review findings all produce a nonzero result.
 
 ## GitHub Actions Workflow
 
 The included workflow (`.github/workflows/verify.yml`) runs verification on a weekly schedule (Mondays at 9am UTC) and can be triggered manually via `workflow_dispatch`. The schedule is skipped in the canonical Knowledge-as-Code repository, whose example records are a teaching fixture. Projects created from the template run it.
 
-The workflow captures the verifier exit code explicitly, stores it in a step output, and then opens or updates a drift issue when verification fails. That keeps the automation actionable without relying on `continue-on-error`.
+The workflow opens or updates a drift issue only for exit code 1. Configuration errors fail the workflow with the diagnostic in the run log.
 
 ## External verifier contract
 
 Factual review is deliberately separate from the deterministic core. Maintainer-operated implementations may use human research, local models, hosted models, browser automation, or multiple independent reviewers. The repository provides a provider-independent executable boundary instead of a model integration.
 
-Set `KAC_VERIFY_COMMAND` to an executable path. Set `KAC_VERIFY_ARGS` to an optional JSON array of string arguments and `KAC_VERIFY_TIMEOUT_MS` to an optional timeout. The command runs directly without a shell.
+Set `KAC_VERIFY_COMMAND` to an executable path. Set `KAC_VERIFY_ARGS` to an optional JSON array of string arguments without null bytes and `KAC_VERIFY_TIMEOUT_MS` to a positive whole number of milliseconds (default 60000). The command runs directly without a shell.
 
 ```bash
 KAC_VERIFY_COMMAND=./tools/review-entities \
@@ -78,7 +80,7 @@ The verifier writes one JSON object per line to the command's standard input:
 {"id":"iso-27001","role":"container","title":"ISO/IEC 27001:2022","last_verified":"2026-07-21","urls":["https://iso.org/standard/27001"],"content":"..."}
 ```
 
-The command must return exactly one JSON object per entity on standard output. Additional logs belong on standard error.
+The command must return exactly one JSON object per entity on standard output. Each result requires string fields `id`, `role` and `status`. Additional logs belong on standard error.
 
 ```json
 {"id":"iso-27001","role":"container","status":"current","issues":[]}

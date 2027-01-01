@@ -24,15 +24,15 @@ jobs:
       - name: Run verifier
         id: verify
         run: |
-          # Redirect instead of piping: in a pipe, $? is the last command's status, not the verifier's.
-          set +e
-          node scripts/verify.js > verify-output.txt 2>&1
-          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
-          set -e
+          code=0
+          node scripts/verify.js > verify-output.txt 2>&1 || code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           cat verify-output.txt
+          # Only review findings belong in a drift issue. Fail the job on configuration errors.
+          if [ "$code" -gt 1 ]; then exit "$code"; fi
 
       - name: Ensure 'knowledge-drift' label exists
-        if: steps.verify.outputs.exit_code != '0'
+        if: steps.verify.outputs.exit_code == '1'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -42,7 +42,7 @@ jobs:
             --force
 
       - name: Open or update drift issue
-        if: steps.verify.outputs.exit_code != '0'
+        if: steps.verify.outputs.exit_code == '1'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
